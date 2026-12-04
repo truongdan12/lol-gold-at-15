@@ -42,6 +42,11 @@ In the dataset provided, we encounter various columns that capture essential gam
 | `pick1` – `pick5` | The five champions the team drafted |
 | `teamid` | Oracle's Elixir ID for the team |
 
+<p align="center">
+  <img src=Screenshot 2026-12-04 114916.png" alt="in-game broadcast scoreboard" width="700">
+  <br>
+  <em>Example of a live pro broadcast scoreboard just past minute 15 (15:53): even though kills are tied 3–3, the Red-side team (BLG) holds a +900 gold lead (28.5K vs. 27.6K).</em>
+</p>
 ## Data Cleaning and Exploratory Data Analysis
 
 To prepare the raw match data (119,316 rows × 165 columns) for team-level analysis, I applied the following cleaning steps:
