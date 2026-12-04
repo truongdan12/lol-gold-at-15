@@ -1,5 +1,9 @@
 # Is the Game Decided by Minute 15?
-<img src="assets/Yasuo_0.jpg" alt="Bar chart of win rate by 15-minute gold lead">
+<p align="center">
+  <img src="assets/Yasuo_0.jpg" alt="Yasuo, a champion from League of Legends" width="700">
+  <br>
+  <em>Yasuo, a champion from League of Legends.</em>
+</p>
 **By:** Minh Truong
 
 *Is the Game Decided by Minute 15?* is a data science project for DSC 80 at UC San Diego. Covering exploratory data analysis, missingness assessment, permutation hypothesis testing, predictive modeling, and fairness analysis, the project investigates how strongly an early resource advantage at the 15-minute mark predicts match outcomes in professional *League of Legends*—and how much of a game remains undecided after the early phase.
