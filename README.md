@@ -6,12 +6,17 @@
 
 ## Introduction
 ### General Introduction
-In professional *League of Legends*, minute 15 is roughly when the laning phase ends and the game opens up. This project asks: **how much is a gold lead at 15 minutes worth?** If the gold difference at 15:00 already tells us who will win, the second half of a pro game mostly plays out an advantage built early. That matters for how teams draft and plan their early game, and for how fans and analysts read a game while it's being played.
+*League of Legends(LOL)* is a free-to-play multiplayer online battle arena (MOBA) video game developed and published by Riot Games. Released back in October 2009, after 27 years, it has become one of the most influential and widely played esports in the gaming industry with over 100 million players and 44 official pro and semi-pro leagues worldwide. This project will work on professional match records recorded from [Oracle's Elixir](https://oracleselixir.com/), using the 2026 file covering games played between January 1 and November 19, 2026.
 
-The data comes from [Oracle's Elixir](https://oracleselixir.com/), which publishes match data for professional games. The 2026 file covers January 1 to November 19, 2026: **119,316 rows** describing **9,943 games** across 44 leagues. Each game has 12 rows (five players and one team summary per side). This project uses the **19,886 team rows**.
+Around the **15-minute mark**, pro matches typically shift out of the isolated laning phase and into coordinated teamfights, map rotations, and major objective contests. By that point, early gaps in gold, experience, kills, and minion farm have already begun to separate the two sides.
+
+The core question driving this analysis is: **how much does a gold lead at 15 minutes actually matter?** Using exploratory data analysis, missingness checks, and permutation hypothesis tests, I measure how reliably an early gold advantage turns into a win—and whether map side or league changes that conversion rate. From there, I build a classification model to predict match winners using only 15-minute game stats and pre-game champion drafts. Knowing how much of a game is already settled at 15:00 helps teams weigh early-game drafting strategies and gives analysts a sharper baseline for reading live matches.
 
 ### Introduction of Columns
-The table below describes the key columns used throughout the analysis:
+Across **44 leagues** and **9,943 games**, the raw dataset contains **119,316 rows** tracking player performance, team performance, and game statistics. Each match is logged as 12 rows: five individual player entries and one team summary for both the Blue and Red sides. Because this study evaluates team-level outcomes, the analysis uses only the **19,886 team rows**.
+
+In the dataset provided, we encounter various columns that encapsulate essential gameplay statistics and match outcomes from professional League of Legends (LoL) esports matches. But since we  Here’s a brief introduction to each of these columns:
+
 
 | Column | Description |
 |---|---|
