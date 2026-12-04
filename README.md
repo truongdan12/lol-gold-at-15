@@ -163,9 +163,13 @@ The observed TVD between the league distributions of games with and without `gol
   frameborder="0"
 ></iframe>
 
-**Missingness does not depend on `playoffs`.** The observed TVD is 0.020 with a p-value of 0.57, so I fail to reject the null. About 21% of games with `golddiffat15` and 23% of games without it were playoff games, a difference consistent with chance.
+Almost all missing values come from **LPL** (China's top professional league) and a couple of smaller tournaments (**DCGI**, **WLRQ**) whose matches are flagged as `partial` because those broadcasts do not publish minute-by-minute stat feeds for every match. Thus, `golddiffat15` is **MAR given `league`**.
 
-So dropping the games without 15-minute stats removes about 1.7% of games, mostly LPL games, and shouldn't bias comparisons between playoff and regular-season games.
+#### 2. Does missingness depend on `playoffs`? (No)
+
+The observed TVD is **0.020** with a **p-value of 0.57** (0.5680), so I **fail to reject the null hypothesis**. Playoff matches make up **21.0%** of games with `golddiffat15` and **23.0%** of games without it—a small gap consistent with random chance.
+
+**Takeaway:** Dropping the 174 games without 15-minute stats removes only **1.7%** of the dataset (mostly from LPL and two minor tournaments) and does not bias comparisons between playoff and regular-season matches.
 
 ## Hypothesis Testing
 
