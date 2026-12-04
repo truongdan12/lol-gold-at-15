@@ -92,8 +92,7 @@ Win rate climbs steadily with the size of the lead: about 50% when even at 15:00
   height="450"
   frameborder="0"
 ></iframe>
-
-Split by side, the blue line sits above the red line in every range except "even", by about 2–5 percentage points. Blue-side teams seem to convert leads a little better, which the hypothesis test below checks.
+In every range except `"even"`, the Blue-side line sits **2–5 percentage points above** the Red-side line. This suggests Blue-side teams may convert early leads slightly more reliably—a pattern I test formally in the Hypothesis Testing section.
 
 ### Interesting Aggregates
 
