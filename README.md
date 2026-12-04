@@ -146,7 +146,7 @@ For each categorical column tested (`league` and `playoffs`), I ran a permutatio
 
 #### 1. Does missingness depend on `league`? (Yes — MAR)
 
-The observed TVD between the league distributions of games with and without `golddiffat15` is **0.935**, with a **p-value < 0.001** (0.0000 across 1,000 permutations), so I **reject the null hypothesis**.
+The observed TVD between the league distributions of games with and without `golddiffat15` is 0.935, with a p-value < 0.001 (0.0000 across 1,000 permutations), so I reject the null hypothesis.
 
 | League | % of games *with* `golddiffat15` | % of games *missing* `golddiffat15` |
 |---|---:|---:|
@@ -163,13 +163,13 @@ The observed TVD between the league distributions of games with and without `gol
   frameborder="0"
 ></iframe>
 
-Almost all missing values come from **LPL** (China's top professional league) and a couple of smaller tournaments (**DCGI**, **WLRQ**) whose matches are flagged as `partial` because those broadcasts do not publish minute-by-minute stat feeds for every match. Thus, `golddiffat15` is **MAR given `league`**.
+Almost all missing values come from LPL (China's top professional league) and a couple of smaller tournaments (DCGI, WLRQ) whose matches are flagged as `partial` because those broadcasts do not publish minute-by-minute stat feeds for every match. Thus, `golddiffat15` is MAR given `league`.
 
 #### 2. Does missingness depend on `playoffs`? (No)
 
-The observed TVD is **0.020** with a **p-value of 0.57** (0.5680), so I **fail to reject the null hypothesis**. Playoff matches make up **21.0%** of games with `golddiffat15` and **23.0%** of games without it—a small gap consistent with random chance.
+The observed TVD is 0.020 with a p-value of 0.57 (0.5680), so I fail to reject the null hypothesis. Playoff matches make up 21.0% of games with `golddiffat15` and 23.0% of games without it—a small gap consistent with random chance.
 
-**Takeaway:** Dropping the 174 games without 15-minute stats removes only **1.7%** of the dataset (mostly from LPL and two minor tournaments) and does not bias comparisons between playoff and regular-season matches.
+**Takeaway:** Dropping the 174 games without 15-minute stats removes only 1.7% of the dataset (mostly from LPL and two minor tournaments) and does not bias comparisons between playoff and regular-season matches.
 
 ## Hypothesis Testing
 
