@@ -34,16 +34,16 @@ In the dataset provided, we encounter various columns that capture essential gam
 
 ## Data Cleaning and Exploratory Data Analysis
 
-**Cleaning steps**
+To prepare the raw match data (119,316 rows × 165 columns) for team-level analysis, I applied the following cleaning steps:
 
-1. **Kept only team rows.** The question is about a team's gold lead, and player rows would count each game six times per side.
-2. **Kept only the relevant columns.** Many player-level columns (like `champion`) are empty for team rows.
-3. **Converted 0/1 columns to booleans.** `result` and `playoffs` became `bool`. The `first*` objective columns have some missing values, so they use pandas' nullable `boolean` type, which keeps missing values missing instead of turning them into `True` or `False`.
-4. **Parsed `date` as a timestamp** and converted `gamelength` from seconds to minutes.
-5. **Added `gold_bucket`**, which splits `golddiffat15` into seven ranges from "down 3k+" to "up 3k+".
-6. **Checked the data generating process:** the two team rows of a game mirror each other (one team's +1,000 is the other's −1,000), and `golddiffat15` sums to 0 within every game.
+1. **Filtered to team summary rows (`position == 'team'`).** Each match is logged as 12 rows—five individual players and one team summary for each side. Keeping player rows would count every match six times per team, so I kept only the 19,886 team rows.
+2. **Selected relevant columns.** I kept the 26 columns tied to match outcomes, 15-minute game state, early objectives, and pre-game champion drafts, dropping player-only fields (like `playername` and `champion`) that are empty on team rows.
+3. **Converted binary indicators to booleans.** `result` (win/loss) and `playoffs` were cast to `bool`. Early-objective indicators (`firstblood`, `firstdragon`, `firstherald`, `firsttower`) contain missing values where a league didn't log them, so they were cast to pandas' nullable `boolean` type to preserve `NaN`s instead of coercing them to `True`/`False`.
+4. **Standardized time units.** I parsed `date` as a timestamp and converted `gamelength` from seconds to minutes (`gamelength_min`) for readability.
+5. **Engineered summary features.** I created `ahead_at_15` (whether a team led in gold at 15:00) and `gold_bucket`, which groups `golddiffat15` into seven ranges from `"down 3k+"` to `"up 3k+"`.
+6. **Verified the mirrored data structure.** Because one team's gold lead is always its opponent's exact deficit (+1,000 for Blue means −1,000 for Red), I confirmed that `golddiffat15` sums to `0` within every single game.
 
-Rows with a missing `golddiffat15` (mostly "partial" games from a few leagues) were kept for the missingness analysis and left out only where an analysis needs the value.
+Rows missing `golddiffat15` (mostly `partial` games from leagues that don't publish minute-by-minute stats) were kept for the missingness analysis below and excluded only when an analysis required 15-minute stats.
 
 | league   | side   | result   |   golddiffat15 | gold_bucket    |   gamelength_min |
 |:---------|:-------|:---------|---------------:|:---------------|-----------------:|
