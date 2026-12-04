@@ -55,7 +55,7 @@ To prepare the raw match data (119,316 rows × 165 columns) for team-level analy
 1. **Filtered to team summary rows (`position == 'team'`).** Each match is logged as 12 rows—five individual players and one team summary for each side. Keeping player rows would count every match six times per team, so I kept only the 19,886 team rows.
 2. **Selected relevant columns.** I kept the 26 columns tied to match outcomes, 15-minute game state, early objectives, and pre-game champion drafts, dropping player-only fields (like `playername` and `champion`) that are empty on team rows.
 3. **Converted binary indicators to booleans.** `result` (win/loss) and `playoffs` were cast to `bool`. Early-objective indicators (`firstblood`, `firstdragon`, `firstherald`, `firsttower`) contain missing values where a league didn't log them, so they were cast to pandas' nullable `boolean` type to preserve `NaN`s instead of coercing them to `True`/`False`.
-4. **Standardized time units.** I parsed `date` as a timestamp and converted `gamelength` from seconds to minutes (`gamelength_min`) for readability.
+4. **Standardized time units.** I used `date` as a timestamp and converted `gamelength` from seconds to minutes (`gamelength_min`) for readability.
 5. **Engineered summary features.** I created `ahead_at_15` (whether a team led in gold at 15:00) and `gold_bucket`, which groups `golddiffat15` into seven ranges from `"down 3k+"` to `"up 3k+"`.
 6. **Verified the mirrored data structure.** Because one team's gold lead is always its opponent's exact deficit (+1,000 for Blue means −1,000 for Red), I confirmed that `golddiffat15` sums to `0` within every single game.
 
@@ -130,13 +130,23 @@ At the extremes, a 15-minute lead is worth almost the same everywhere: every maj
 
 ### NMAR Analysis
 
-I believe `teamid` is **NMAR**. Oracle's Elixir assigns an ID to the teams it tracks in its database, and the teams missing a `teamid` (about 2.8% of team rows) are mostly amateur, academy, or one-off rosters. Whether the ID is missing depends on the ID itself, that is, on whether the team has a registered entry at all, and nothing else in the dataset records that. To explain the missingness with other data (making it MAR), I'd want a **team registry** listing each team's organization status, tier, and founding date. If unregistered or newly formed teams account for all the missing IDs, the missingness would be MAR given that registry.
+I believe the `teamid` column is Not Missing at Random (NMAR). In Oracle's Elixir's database, `teamid` is assigned to formally tracked esports organizations. About 2.8% of team rows are missing a `teamid`, and inspecting their team names reveals they are overwhelmingly amateur, academy, high school, or temporary rosters.
+
+To turn this missingness into Missing at Random (MAR), I would collect an external team registry recording each team's organization status (franchised/registered vs. amateur/ad-hoc), competitive tier, and founding date. Once conditioned on that registry, the missing IDs would be explained by observed team attributes rather than the missing value itself.
 
 ### Missingness Dependency
 
-I analyzed the missingness of `golddiffat15`, the column the whole project depends on. It's missing for 174 games (348 team rows), and both rows of a game are always missing together, so the tests use one row per game. Each test is a permutation test with total variation distance (TVD) as the test statistic, a 0.05 significance level, and 1,000 permutations.
+Next, I examined the missingness of `golddiffat15`. It is missing in 174 games (1.7% of all matches). Because both teams in a match are always missing 15-minute stats together (there are 0 games where only one side is missing), I ran all missingness tests on one row per game (the Blue-side row) so that mirrored rows are not treated as independent observations.
 
-**Missingness depends on `league`.** The observed TVD between the league distributions of games with and without `golddiffat15` is 0.935, with a p-value of about 0. Almost all missing values come from the LPL and a couple of smaller tournaments whose games are marked "partial", which matches how the data is generated: some leagues don't publish minute-by-minute stats for every game. So `golddiffat15` is MAR given `league`.
+For each categorical column tested (`league` and `playoffs`), I ran a permutation test with **1,000 repetitions** at a 0.05 significance level:
+
+- **Null hypothesis:** The distribution of the column is the same for games with `golddiffat15` and games missing `golddiffat15`.
+- **Alternative hypothesis:** The distribution of the column differs depending on whether `golddiffat15` is missing.
+- **Test statistic:** Total Variation Distance (TVD), which measures the overall gap between two categorical distributions (0 means identical; 1 means no overlap).
+
+#### 1. Does missingness depend on `league`? (Yes — MAR)
+
+The observed TVD between the league distributions of games with and without `golddiffat15` is **0.935**, with a **p-value < 0.001** (0.0000 across 1,000 permutations), so I **reject the null hypothesis**.
 
 | League | % of games *with* `golddiffat15` | % of games *missing* `golddiffat15` |
 |---|---:|---:|
