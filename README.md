@@ -1,1 +1,209 @@
 # Is the Game Decided by Minute 15?
+
+**By:** Minh Truong
+
+*A data science project for DSC 80 at UC San Diego.*
+
+## Introduction
+
+In professional *League of Legends*, minute 15 is roughly when the laning phase ends and the game opens up. This project asks: **how much is a gold lead at 15 minutes worth?** If the gold difference at 15:00 already tells us who will win, the second half of a pro game mostly plays out an advantage built early. That matters for how teams draft and plan their early game, and for how fans and analysts read a game while it's being played.
+
+The data comes from [Oracle's Elixir](https://oracleselixir.com/), which publishes match data for professional games. The 2026 file covers January 1 to November 19, 2026: **119,316 rows** describing **9,943 games** across 44 leagues. Each game has 12 rows (five players and one team summary per side). This project uses the **19,886 team rows**.
+
+| Column | Description |
+|---|---|
+| `gameid` | Unique ID of the game (two team rows share one `gameid`) |
+| `league` | League the game was played in (e.g. LCK, LPL, LEC) |
+| `side` | `Blue` or `Red` side of the map |
+| `result` | `1` if this team won, `0` if it lost |
+| `golddiffat15` | This team's total gold minus the opponent's total gold at 15:00 |
+| `xpdiffat15`, `csdiffat15` | Experience and creep-score difference at 15:00 |
+| `killsat15`, `deathsat15` | Kills and deaths at 15:00 |
+| `gamelength` | Game length in seconds |
+| `datacompleteness` | `complete` or `partial` (some leagues don't report minute-by-minute stats) |
+| `playoffs` | `1` if the game was a playoff game |
+| `pick1` – `pick5` | The five champions the team drafted |
+| `teamid` | Oracle's Elixir ID for the team |
+
+## Data Cleaning and Exploratory Data Analysis
+
+**Cleaning steps**
+
+1. **Kept only team rows.** The question is about a team's gold lead, and player rows would count each game six times per side.
+2. **Kept only the relevant columns.** Many player-level columns (like `champion`) are empty for team rows.
+3. **Converted 0/1 columns to booleans.** `result` and `playoffs` became `bool`. The `first*` objective columns have some missing values, so they use pandas' nullable `boolean` type, which keeps missing values missing instead of turning them into `True` or `False`.
+4. **Parsed `date` as a timestamp** and converted `gamelength` from seconds to minutes.
+5. **Added `gold_bucket`**, which splits `golddiffat15` into seven ranges from "down 3k+" to "up 3k+".
+6. **Checked the data generating process:** the two team rows of a game mirror each other (one team's +1,000 is the other's −1,000), and `golddiffat15` sums to 0 within every game.
+
+Rows with a missing `golddiffat15` (mostly "partial" games from a few leagues) were kept for the missingness analysis and left out only where an analysis needs the value.
+
+| league   | side   | result   |   golddiffat15 | gold_bucket    |   gamelength_min |
+|:---------|:-------|:---------|---------------:|:---------------|-----------------:|
+| LIT      | Blue   | False    |           1107 | up 0.5k-1.5k   |             29.3 |
+| LIT      | Red    | True     |          -1107 | down 0.5k-1.5k |             29.3 |
+| LIT      | Blue   | True     |          -1260 | down 0.5k-1.5k |             37.4 |
+| LIT      | Red    | False    |           1260 | up 0.5k-1.5k   |             37.4 |
+| LIT      | Blue   | False    |           -223 | even (±500)    |             30.5 |
+
+### Univariate Analysis
+
+<iframe
+  src="assets/gold-diff-hist.html"
+  width="650"
+  height="450"
+  frameborder="0"
+></iframe>
+
+The gold difference at 15:00 is perfectly symmetric around 0, because every team's lead is its opponent's deficit. Most games are within about ±2,000 gold at 15 minutes, but the tails reach past ±10,000, which is a one-sided stomp.
+
+### Bivariate Analysis
+
+<iframe
+  src="assets/winrate-by-gold-lead.html"
+  width="650"
+  height="450"
+  frameborder="0"
+></iframe>
+
+Win rate climbs steadily with the size of the lead: about 50% when even at 15:00, 64% when up 0.5k–1.5k, and 92% when up 3k+.
+
+<iframe
+  src="assets/winrate-by-side.html"
+  width="650"
+  height="450"
+  frameborder="0"
+></iframe>
+
+Split by side, the blue line sits above the red line in every range except "even", by about 2–5 percentage points. Blue-side teams seem to convert leads a little better, which the hypothesis test below checks.
+
+### Interesting Aggregates
+
+Win rate by gold lead at 15:00 in the six major leagues:
+
+| gold_bucket    |   CBLOL |   LCK |   LCP |   LCS |   LEC |   LPL |
+|:---------------|--------:|------:|------:|------:|------:|------:|
+| down 3k+       |   0.077 | 0.099 | 0.085 | 0.1   | 0.106 | 0.108 |
+| down 1.5k-3k   |   0.239 | 0.266 | 0.284 | 0.2   | 0.313 | 0.186 |
+| down 0.5k-1.5k |   0.356 | 0.344 | 0.398 | 0.359 | 0.38  | 0.362 |
+| even (±500)    |   0.5   | 0.5   | 0.5   | 0.5   | 0.5   | 0.5   |
+| up 0.5k-1.5k   |   0.644 | 0.658 | 0.607 | 0.641 | 0.62  | 0.638 |
+| up 1.5k-3k     |   0.761 | 0.728 | 0.712 | 0.8   | 0.687 | 0.814 |
+| up 3k+         |   0.923 | 0.91  | 0.915 | 0.9   | 0.894 | 0.892 |
+
+A 15-minute lead is worth about the same in every major league. Each one climbs from roughly an 8–11% win rate when down 3k+ to roughly 89–92% when up 3k+, so the value of an early lead looks like a property of the game itself rather than of any one region's playstyle.
+
+## Assessment of Missingness
+
+### NMAR Analysis
+
+I believe `teamid` is **NMAR**. Oracle's Elixir assigns an ID to the teams it tracks in its database, and the teams missing a `teamid` (about 2.8% of team rows) are mostly amateur, academy, or one-off rosters. Whether the ID is missing depends on the ID itself, that is, on whether the team has a registered entry at all, and nothing else in the dataset records that. To explain the missingness with other data (making it MAR), I'd want a **team registry** listing each team's organization status, tier, and founding date. If unregistered or newly formed teams account for all the missing IDs, the missingness would be MAR given that registry.
+
+### Missingness Dependency
+
+I analyzed the missingness of `golddiffat15`, the column the whole project depends on. It's missing for 174 games (348 team rows), and both rows of a game are always missing together, so the tests use one row per game. Each test is a permutation test with total variation distance (TVD) as the test statistic, a 0.05 significance level, and 1,000 permutations.
+
+**Missingness depends on `league`.** The observed TVD between the league distributions of games with and without `golddiffat15` is 0.935, with a p-value of about 0. Almost all missing values come from the LPL and a couple of smaller tournaments whose games are marked "partial", which matches how the data is generated: some leagues don't publish minute-by-minute stats for every game. So `golddiffat15` is MAR given `league`.
+
+| League | % of games *with* `golddiffat15` | % of games *missing* `golddiffat15` |
+|---|---:|---:|
+| LPL | 5.5 | 75.9 |
+| DCGI | 0.4 | 18.4 |
+| WLRQ | 0.0 | 3.4 |
+| LEC | 3.9 | 0.6 |
+| All other leagues | 90.2 | 1.7 |
+
+<iframe
+  src="assets/missingness-league.html"
+  width="650"
+  height="450"
+  frameborder="0"
+></iframe>
+
+**Missingness does not depend on `playoffs`.** The observed TVD is 0.020 with a p-value of 0.57, so I fail to reject the null. About 21% of games with `golddiffat15` and 23% of games without it were playoff games, a difference consistent with chance.
+
+So dropping the games without 15-minute stats removes about 1.7% of games, mostly LPL games, and shouldn't bias comparisons between playoff and regular-season games.
+
+## Hypothesis Testing
+
+Leading teams seem to convert their lead slightly better on blue side, so I tested whether the gap is bigger than chance would produce. Only teams that were ahead at 15:00 are included, which is one team per game.
+
+- **Null hypothesis:** Among teams leading in gold at 15 minutes, blue-side and red-side teams win at the same rate. Any observed difference is due to random chance.
+- **Alternative hypothesis:** Among teams leading in gold at 15 minutes, blue-side teams win at a higher rate than red-side teams.
+- **Test statistic:** win rate of leading blue-side teams minus win rate of leading red-side teams. The alternative has a direction, so a signed difference is the right choice.
+- **Significance level:** 0.05.
+
+Leading blue-side teams won 76.7% of the time and leading red-side teams won 72.0%, an observed difference of 0.046. Across 5,000 permutations that shuffled the side labels, no simulated difference was that large, so **p < 0.0002** and I **reject the null hypothesis**. The data are consistent with blue-side teams converting early leads more often. This is an observational comparison, so it can't show that the side itself causes the difference.
+
+<iframe
+  src="assets/blue-red-permutation.html"
+  width="650"
+  height="450"
+  frameborder="0"
+></iframe>
+
+Leading blue teams also have bigger leads on average (+2,570 vs. +2,260 gold). Comparing leads of the same size, blue still converts better in 3 of 4 ranges, so the blue-side edge shrinks but doesn't disappear.
+
+## Framing a Prediction Problem
+
+**Can we predict the winner of a game using only what we know at 15:00?**
+
+- **Type:** binary classification. The response variable is `result` (win or loss), which directly extends the question of how much the state at minute 15 decides a game.
+- **Metric:** accuracy. Every game has exactly one winner and one loser, so the classes are perfectly balanced (50/50), and a false positive costs the same as a false negative here. Precision or F1 would matter more if one class were rare or one kind of error were more costly.
+- **Information at the time of prediction:** only the state of the game at 15:00 (gold, experience, creep score, kills and deaths at 15) plus pre-game information (side and the champions each team drafted). Full-game statistics such as total kills, towers, barons and game length are excluded because they're only known after minute 15.
+- **Train/test split:** by game. The two team rows of a game mirror each other, so both are always on the same side of the split (80% of games for training, 20% for testing).
+
+## Baseline Model
+
+The baseline is a logistic regression in a single `sklearn` `Pipeline` with two features:
+
+- `golddiffat15` (quantitative), used as-is.
+- `side` (nominal), one-hot encoded into a single `side_Red` column.
+
+So the model has one quantitative, zero ordinal, and one nominal feature. It reaches **74.4% accuracy on the test set** (74.5% on the training set, so it isn't overfitting). That's far better than a 50% coin flip, but I don't consider it good yet: it's essentially the simple rule "the team ahead at 15 wins", which scores 75.0% on the same test set. The model only knows that more gold means more wins.
+
+## Final Model
+
+The final model adds three kinds of information, all known by 15:00:
+
+1. **Kill difference at 15** (`killsat15` − `deathsat15`). A lead built on kills means a team is winning fights, and the opponent's players spent time dead instead of farming, which gold alone doesn't fully show.
+2. **Experience and creep-score differences at 15** (`xpdiffat15`, `csdiffat15`). Experience means levels, and levels decide fights in a way gold doesn't fully capture.
+3. **Draft composition:** each team's five champions and the opponent's five, turned into counts with `CountVectorizer`. Some champions are strong early and fall off, while others scale into the late game, so the same gold lead is worth more or less depending on the drafts. Picks are known before the game starts, so there's no leakage.
+
+The numeric features are standardized with `StandardScaler`, which matters here because the model is *regularized*: the penalty treats every coefficient the same way, so features measured in thousands of gold and in single kills need comparable scales.
+
+I tuned two models with `GridSearchCV`, using 5-fold `GroupKFold` grouped by game so that validation folds also keep both rows of a game together:
+
+- **Logistic regression**, tuning the regularization strength `C` over {0.01, 0.03, 0.1, 0.3, 1, 3}. With hundreds of champion columns, a weakly regularized model overfits to champions that appear in only a few games.
+- **Random forest** with 100 trees, tuning `max_depth` over {6, 12, None}.
+
+Logistic regression with **`C = 0.1`** had the best cross-validated accuracy (76.1%, vs. 75.6% for the best random forest), so it is the final model. On the same test set as the baseline it reaches **75.8% accuracy, up from 74.4%**, an improvement of about 1.4 percentage points, and its training accuracy (76.9%) shows it isn't overfitting.
+
+<iframe
+  src="assets/final-confusion-matrix.html"
+  width="650"
+  height="450"
+  frameborder="0"
+></iframe>
+
+The improvement is modest, and that's a finding in itself: even knowing the state of the game at 15 minutes and both teams' drafts, about 1 in 4 games is still unpredictable. A 15-minute gold lead matters a lot, but the game isn't decided by minute 15.
+
+## Fairness Analysis
+
+Does the final model work equally well for the **six major leagues** (LCK, LPL, LEC, LCS, LCP, CBLOL) and for **all other leagues**? Major leagues have more evenly matched, experienced teams, while minor leagues have bigger skill gaps, so a difference is plausible, but the direction isn't obvious.
+
+- **Group X:** test-set games from the six major leagues. **Group Y:** test-set games from all other leagues.
+- **Evaluation metric:** accuracy.
+- **Null hypothesis:** the model is fair. Its accuracy for major-league games and other-league games is roughly the same, and any difference is due to random chance.
+- **Alternative hypothesis:** the model is unfair. Its accuracy differs between major-league and other-league games.
+- **Test statistic:** absolute difference in accuracy between the two groups.
+- **Significance level:** 0.05, with 5,000 permutations that shuffle the group labels across games.
+
+The model's accuracy was 73.5% on major-league games and 76.4% on other-league games, an observed gap of 0.030. The p-value is 0.21, so I **fail to reject the null hypothesis**: there's no evidence that the model performs differently for major and other leagues. The test set has only about 440 major-league games, so a gap of this size could plausibly be chance.
+
+<iframe
+  src="assets/fairness-permutation.html"
+  width="650"
+  height="450"
+  frameborder="0"
+></iframe>
