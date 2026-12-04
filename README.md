@@ -2,14 +2,15 @@
 
 **By:** Minh Truong
 
-*A data science project for DSC 80 at UC San Diego.*
+*Is the Game Decided by Minute 15?* is a data science project conducted for DSC 80 at UC San Diego. Spanning exploratory data analysis, missingness assessment, permutation hypothesis testing, predictive modeling, and fairness analysis, the project investigates how strongly a 15-minute gold lead predicts match outcomes in professional *League of Legends*—and how much of a game's outcome remains undecided after the laning phase.
 
 ## Introduction
-
+### General Introduction
 In professional *League of Legends*, minute 15 is roughly when the laning phase ends and the game opens up. This project asks: **how much is a gold lead at 15 minutes worth?** If the gold difference at 15:00 already tells us who will win, the second half of a pro game mostly plays out an advantage built early. That matters for how teams draft and plan their early game, and for how fans and analysts read a game while it's being played.
 
 The data comes from [Oracle's Elixir](https://oracleselixir.com/), which publishes match data for professional games. The 2026 file covers January 1 to November 19, 2026: **119,316 rows** describing **9,943 games** across 44 leagues. Each game has 12 rows (five players and one team summary per side). This project uses the **19,886 team rows**.
 
+### Introduction of Columns
 | Column | Description |
 |---|---|
 | `gameid` | Unique ID of the game (two team rows share one `gameid`) |
