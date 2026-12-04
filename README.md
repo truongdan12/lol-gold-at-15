@@ -56,6 +56,8 @@ Rows with a missing `golddiffat15` (mostly "partial" games from a few leagues) w
 
 ### Univariate Analysis
 
+In *League of Legends*, teams earn **gold** by defeating enemies and map objectives, then spend it on stronger equipment. A team's **gold difference at 15:00** measures how far ahead or behind they are in resources at the end of the early game.
+
 <iframe
   src="assets/gold-diff-hist.html"
   width="650"
@@ -63,7 +65,7 @@ Rows with a missing `golddiffat15` (mostly "partial" games from a few leagues) w
   frameborder="0"
 ></iframe>
 
-The gold difference at 15:00 is perfectly symmetric around 0, because every team's lead is its opponent's deficit. Most games are within about ±2,000 gold at 15 minutes, but the tails reach past ±10,000, which is a one-sided stomp.
+The distribution is perfectly symmetric around 0 because every team's lead is its opponent's shortage. Most pro games stay relatively close early on—the middle 50% of teams sit between **−1,900 and +1,900 gold** at minute 15—while extreme tails past **±10,000 gold** represent completely one-sided blowouts.
 
 ### Bivariate Analysis
 
