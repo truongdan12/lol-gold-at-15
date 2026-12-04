@@ -16,6 +16,11 @@
 Since pro matches average about 31 minutes, minute 15 is roughly the halfway point. It also marks the transition out of the early "laning phase" (smaller, isolated matchups) into coordinated 5-on-5 teamfights and major map objectives. By 15:00, early gaps in gold, experience, kills, and minion farm have already begun to separate the two sides.
 
 The core question driving this analysis is: **how much does a gold lead at 15 minutes actually matter?** Using exploratory data analysis, missingness checks, and permutation hypothesis tests, I measure how reliably an early gold advantage turns into a win—and whether map side or league changes that conversion rate. From there, I build a classification model to predict match winners using only 15-minute game stats and pre-game champion drafts. Knowing how much of a game is already settled at 15:00 helps teams weigh early-game drafting strategies and gives analysts and fan a sharper way to read live matches.
+<p align="center">
+  <img src="assets/526854556540ac4e3a7b074ddfa030916b31a735-3840x2180.webp" alt="T1_winning world series 2025" width="700">
+  <br>
+  <em>T1 winning world series 2025.</em>
+</p>
 
 ### Introduction of Columns
 This project uses professional match data from [Oracle's Elixir](https://oracleselixir.com/), covering games played between January 1 and November 19, 2026. Across **44 leagues** and **9,943 games**, the raw dataset contains **119,316 rows** and **165 columns** tracking player performance, team performance, and game statistics. Each match is logged as 12 rows: five individual player entries and one team summary for both the Blue and Red sides. Because this study evaluates team-level outcomes, the analysis uses only the **19,886 team rows**.
