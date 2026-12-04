@@ -43,7 +43,7 @@ In the dataset provided, we encounter various columns that capture essential gam
 | `teamid` | Oracle's Elixir ID for the team |
 
 <p align="center">
-  <img src=assets/Screenshot 2026-12-04 114916.png" alt="in-game broadcast scoreboard" width="300">
+  <img src=assets/Screenshot 2026-12-04 114916.png" alt="in-game broadcast scoreboard">
   <br>
   <em>Example of a live pro broadcast scoreboard just past minute 15 (15:53): even though kills are tied 3–3, the Red-side team (BLG) holds a +900 gold lead (28.5K vs. 27.6K).</em>
 </p>
