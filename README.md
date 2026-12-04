@@ -11,6 +11,8 @@ In professional *League of Legends*, minute 15 is roughly when the laning phase 
 The data comes from [Oracle's Elixir](https://oracleselixir.com/), which publishes match data for professional games. The 2026 file covers January 1 to November 19, 2026: **119,316 rows** describing **9,943 games** across 44 leagues. Each game has 12 rows (five players and one team summary per side). This project uses the **19,886 team rows**.
 
 ### Introduction of Columns
+The table below describes the key columns used throughout the analysis:
+
 | Column | Description |
 |---|---|
 | `gameid` | Unique ID of the game (two team rows share one `gameid`) |
