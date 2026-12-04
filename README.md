@@ -138,7 +138,7 @@ To turn this missingness into Missing at Random (MAR), I would collect an extern
 
 Next, I examined the missingness of `golddiffat15`. It is missing in 174 games (1.7% of all matches). Because both teams in a match are always missing 15-minute stats together (there are 0 games where only one side is missing), I ran all missingness tests on one row per game (the Blue-side row) so that mirrored rows are not treated as independent observations.
 
-For each categorical column tested (`league` and `playoffs`), I ran a permutation test with **1,000 repetitions** at a 0.05 significance level:
+For each categorical column tested (`league` and `playoffs`), I ran a permutation test with 1,000 repetitions at a 0.05 significance level:
 
 - **Null hypothesis:** The distribution of the column is the same for games with `golddiffat15` and games missing `golddiffat15`.
 - **Alternative hypothesis:** The distribution of the column differs depending on whether `golddiffat15` is missing.
