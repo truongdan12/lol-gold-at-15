@@ -55,7 +55,7 @@ Rows missing `golddiffat15` (mostly `partial` games from leagues that don't publ
 
 ### Univariate Analysis
 
-In *League of Legends*, teams earn **gold** by defeating enemies and map objectives, then spend it on stronger equipment. A team's **gold difference at 15:00** measures how far ahead or behind they are in resources at the end of the early game.
+In League of Legends. teams earn gold by defeating enemies and map objectives, then spend it on stronger equipment. A team's gold difference at 15:00 measures how far ahead or behind they are in resources at the end of the early game.
 
 <iframe
   src="assets/gold-diff-hist.html"
@@ -64,7 +64,7 @@ In *League of Legends*, teams earn **gold** by defeating enemies and map objecti
   frameborder="0"
 ></iframe>
 
-The distribution is perfectly symmetric around 0 because every team's lead is its opponent's shortage. Most pro games stay relatively close early on—the middle 50% of teams sit between **−1,900 and +1,900 gold** at minute 15—while extreme tails past **±10,000 gold** represent completely one-sided blowouts.
+The distribution is bell-shaped, roughly normal and perfectly symmetric around as every team's lead is its opponent's shortage. Most pro games stay relatively close early on—the middle 50% of teams sit between −1,900 and +1,900 gold at minute 15—while extreme tails past ±10,000 gold represent completely one-sided blowouts.
 
 ### Bivariate Analysis
 
@@ -88,7 +88,7 @@ Split by side, the blue line sits above the red line in every range except "even
 
 ### Interesting Aggregates
 
-Win rate by gold lead at 15:00 in the six major leagues:
+To check whether early leads matter more in certain regions, I compared win rates by gold bucket across the six major professional leagues (LCK in Korea, LPL in China, LEC in Europe, LCS in North America, LCP in Asia-Pacific, and CBLOL in Brazil):
 
 | gold_bucket    |   CBLOL |   LCK |   LCP |   LCS |   LEC |   LPL |
 |:---------------|--------:|------:|------:|------:|------:|------:|
@@ -100,7 +100,7 @@ Win rate by gold lead at 15:00 in the six major leagues:
 | up 1.5k-3k     |   0.761 | 0.728 | 0.712 | 0.8   | 0.687 | 0.814 |
 | up 3k+         |   0.923 | 0.91  | 0.915 | 0.9   | 0.894 | 0.892 |
 
-A 15-minute lead is worth about the same in every major league. Each one climbs from roughly an 8–11% win rate when down 3k+ to roughly 89–92% when up 3k+, so the value of an early lead looks like a property of the game itself rather than of any one region's playstyle.
+At the extremes, a 15-minute lead is worth almost the same everywhere: every major league climbs from an 8–11% win rate when down 3k+ to 89–92% when up 3k+. Interestingly, mid-sized leads (`up 1.5k–3k`) show more regional variation—LPL teams convert them 81.4% of the time compared to 68.7% in the LEC—suggesting regional playstyles may affect how cleanly teams close out moderate leads, even though massive leads are decisive worldwide.
 
 ## Assessment of Missingness
 
