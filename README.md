@@ -6,30 +6,29 @@
 
 ## Introduction
 ### General Introduction
-*League of Legends(LOL)* is a free-to-play multiplayer online battle arena (MOBA) video game developed and published by Riot Games. Released back in October 2009, after 27 years, it has become one of the most influential and widely played esports in the gaming industry with over 100 million players and 44 official pro and semi-pro leagues worldwide. This project will work on professional match records recorded from [Oracle's Elixir](https://oracleselixir.com/), using the 2026 file covering games played between January 1 and November 19, 2026.
+*League of Legends(LOL)* is a free-to-play multiplayer online battle arena (MOBA) video game developed and published by Riot Games. Two teams—**Blue** and **Red**—start on opposite corners of a mirrored map and compete to destroy the other team's base. Before a match begins, each team selects five playable characters (**champions**) in a pre-game **draft**. Once the match starts, players earn **gold** and **experience (XP)** by defeating minions, taking map objectives and eliminating enemy players, then spend that gold on items to grow stronger. Released back in October 2009, after 27 years, it has become one of the most influential and widely played esports in the gaming industry with over 100 million players and 44 official pro and semi-pro leagues worldwide.
 
-Around the **15-minute mark**, pro matches typically shift out of the isolated laning phase and into coordinated teamfights, map rotations, and major objective contests. By that point, early gaps in gold, experience, kills, and minion farm have already begun to separate the two sides.
+Since pro matches average about 31 minutes, **minute 15** is roughly the halfway point. It also marks the transition out of the early "laning phase" (smaller, isolated matchups) into coordinated 5-on-5 teamfights and major map objectives. By 15:00, early gaps in gold, experience, kills, and minion farm have already begun to separate the two sides.
 
-The core question driving this analysis is: **how much does a gold lead at 15 minutes actually matter?** Using exploratory data analysis, missingness checks, and permutation hypothesis tests, I measure how reliably an early gold advantage turns into a win—and whether map side or league changes that conversion rate. From there, I build a classification model to predict match winners using only 15-minute game stats and pre-game champion drafts. Knowing how much of a game is already settled at 15:00 helps teams weigh early-game drafting strategies and gives analysts a sharper baseline for reading live matches.
+The core question driving this analysis is: **how much does a gold lead at 15 minutes actually matter?** Using exploratory data analysis, missingness checks, and permutation hypothesis tests, I measure how reliably an early gold advantage turns into a win—and whether map side or league changes that conversion rate. From there, I build a classification model to predict match winners using only 15-minute game stats and pre-game champion drafts. Knowing how much of a game is already settled at 15:00 helps teams weigh early-game drafting strategies and gives analysts and fan a sharper way to read live matches.
 
 ### Introduction of Columns
-Across **44 leagues** and **9,943 games**, the raw dataset contains **119,316 rows** tracking player performance, team performance, and game statistics. Each match is logged as 12 rows: five individual player entries and one team summary for both the Blue and Red sides. Because this study evaluates team-level outcomes, the analysis uses only the **19,886 team rows**.
+This project uses professional match data from [Oracle's Elixir](https://oracleselixir.com/), covering games played between January 1 and November 19, 2026. Across **44 leagues** and **9,943 games**, the raw dataset contains **119,316 rows** and **165 columns** tracking player performance, team performance, and game statistics. Each match is logged as 12 rows: five individual player entries and one team summary for both the Blue and Red sides. Because this study evaluates team-level outcomes, the analysis uses only the **19,886 team rows**.
 
-In the dataset provided, we encounter various columns that encapsulate essential gameplay statistics and match outcomes from professional League of Legends (LoL) esports matches. But since we  Here’s a brief introduction to each of these columns:
-
+In the dataset provided, we encounter various columns that capture essential gameplay statistics and match outcomes from professional League of Legends (LoL) esports matches. But since we only focus on the gold difference between the 2 teams,  here’s a brief introduction to key columns used throughout the analysis:
 
 | Column | Description |
 |---|---|
 | `gameid` | Unique ID of the game (two team rows share one `gameid`) |
 | `league` | League the game was played in (e.g. LCK, LPL, LEC) |
-| `side` | `Blue` or `Red` side of the map |
+| `side` | `Blue` (bottom-left) or `Red` (top-right) side of the map|
 | `result` | `1` if this team won, `0` if it lost |
 | `golddiffat15` | This team's total gold minus the opponent's total gold at 15:00 |
-| `xpdiffat15`, `csdiffat15` | Experience and creep-score difference at 15:00 |
-| `killsat15`, `deathsat15` | Kills and deaths at 15:00 |
-| `gamelength` | Game length in seconds |
+| `xpdiffat15`, `csdiffat15` | Experience (leveling) and creep-score (minion kill) difference at 15:00 |
+| `killsat15`, `deathsat15` | Enemy players eliminated (`kills`) and teammates eliminated (`deaths`) by 15:00 |
+| `gamelength` | Total match duration in seconds |
 | `datacompleteness` | `complete` or `partial` (some leagues don't report minute-by-minute stats) |
-| `playoffs` | `1` if the game was a playoff game |
+| `playoffs` | `1` if the game was a playoff game, `0` for regular season |
 | `pick1` – `pick5` | The five champions the team drafted |
 | `teamid` | Oracle's Elixir ID for the team |
 
