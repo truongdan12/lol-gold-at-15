@@ -66,6 +66,15 @@ In League of Legends. teams earn gold by defeating enemies and map objectives, t
 
 The distribution is bell-shaped, roughly normal and perfectly symmetric around as every team's lead is its opponent's shortage. Most pro games stay relatively close early on—the middle 50% of teams sit between −1,900 and +1,900 gold at minute 15—while extreme tails past ±10,000 gold represent completely one-sided blowouts.
 
+<iframe
+  src="assets/game-length-hist.html"
+  width="650"
+  height="450"
+  frameborder="0"
+></iframe>
+
+To put minute 15 in context, pro matches last about 31 minutes on average (using one row per game to avoid double-counting), and very few end before minute 20. That means 15:00 is roughly the halfway point—early enough that the game is still very much in progress.
+
 ### Bivariate Analysis
 
 <iframe
