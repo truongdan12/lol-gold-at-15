@@ -193,8 +193,22 @@ Leading Blue-side teams won **76.7%** of the time, compared to **72.0%** for lea
   frameborder="0"
 ></iframe>
 
-Leading blue teams also have bigger leads on average (+2,570 vs. +2,260 gold). Comparing leads of the same size, blue still converts better in 3 of 4 ranges, so the blue-side edge shrinks but doesn't disappear.
+The data are consistent with Blue-side teams converting early leads into wins more reliably than Red-side teams. However, because this is an observational comparison (teams aren't randomly assigned to sides in a controlled experiment—in many pro leagues, higher-seeded teams get to *choose* their side), this test cannot prove that map side itself causes the higher win rate.
 
+### Follow-Up: Checking for a Confounder (Simpson's Paradox)
+
+One alternative explanation is **lead size**: what if leading Blue-side teams win more often simply because they build *larger* leads by minute 15? Checking the averages confirms that this is partially true—leading Blue teams are up by **+2,569 gold** on average, compared to **+2,257 gold** for leading Red teams.
+
+In statistics, **Simpson's paradox** warns that an overall trend between two variables can shrink—or even reverse—once you account for a confounding variable like lead size. To compare like with like, I broke down Blue vs. Red win rates *within* each lead-size bucket (among teams with `golddiffat15 > 0`):
+
+| Lead size at 15:00 | Blue win rate | Red win rate |
+|:---|---:|---:|
+| Slight lead (`0–500` gold) | 52% | 53% |
+| Small lead (`0.5k–1.5k` gold) | 66% | 62% |
+| Medium lead (`1.5k–3k` gold) | 78% | 75% |
+| Large lead (`3k+` gold) | 94% | 91% |
+
+Controlling for lead size shrinks the overall gap, and the Blue-side advantage disappears when the lead is tiny (0–500 gold). Still, Blue-side teams convert better in **3 of the 4 ranges** by roughly **3–4 percentage points**, meaning the Blue-side edge is real even when comparing leads of the same size.
 ## Framing a Prediction Problem
 
 **Can we predict the winner of a game using only what we know at 15:00?**
