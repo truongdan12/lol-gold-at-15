@@ -197,9 +197,9 @@ The data are consistent with Blue-side teams converting early leads into wins mo
 
 ### Follow-Up: Checking for a Confounder (Simpson's Paradox)
 
-One alternative explanation is **lead size**: what if leading Blue-side teams win more often simply because they build *larger* leads by minute 15? Checking the averages confirms that this is partially true—leading Blue teams are up by **+2,569 gold** on average, compared to **+2,257 gold** for leading Red teams.
+One alternative explanation is lead size: what if leading Blue-side teams win more often simply because they build larger leads by minute 15? Checking the averages confirms that this is partially true—leading Blue teams are up by +2,569 gold on average, compared to +2,257 gold for leading Red teams.
 
-In statistics, **Simpson's paradox** warns that an overall trend between two variables can shrink—or even reverse—once you account for a confounding variable like lead size. To compare like with like, I broke down Blue vs. Red win rates *within* each lead-size bucket (among teams with `golddiffat15 > 0`):
+In statistics, Simpson's paradox warns that an overall trend between two variables can shrink—or even reverse—once you account for a confounding variable like lead size. To compare like with like, I broke down Blue vs. Red win rates *within* each lead-size bucket (among teams with `golddiffat15 > 0`):
 
 | Lead size at 15:00 | Blue win rate | Red win rate |
 |:---|---:|---:|
@@ -208,41 +208,49 @@ In statistics, **Simpson's paradox** warns that an overall trend between two var
 | Medium lead (`1.5k–3k` gold) | 78% | 75% |
 | Large lead (`3k+` gold) | 94% | 91% |
 
-Controlling for lead size shrinks the overall gap, and the Blue-side advantage disappears when the lead is tiny (0–500 gold). Still, Blue-side teams convert better in **3 of the 4 ranges** by roughly **3–4 percentage points**, meaning the Blue-side edge is real even when comparing leads of the same size.
+Controlling for lead size shrinks the overall gap, and the Blue-side advantage disappears when the lead is tiny (0–500 gold). Still, Blue-side teams convert better in 3 of the 4 ranges by roughly 3–4 percentage points, meaning the Blue-side edge is real even when comparing leads of the same size.
 ## Framing a Prediction Problem
 
-**Can we predict the winner of a game using only what we know at 15:00?**
+**Can we predict the winner of a pro match using only what we know at minute 15?**
 
-- **Type:** binary classification. The response variable is `result` (win or loss), which directly extends the question of how much the state at minute 15 decides a game.
-- **Metric:** accuracy. Every game has exactly one winner and one loser, so the classes are perfectly balanced (50/50), and a false positive costs the same as a false negative here. Precision or F1 would matter more if one class were rare or one kind of error were more costly.
-- **Information at the time of prediction:** only the state of the game at 15:00 (gold, experience, creep score, kills and deaths at 15) plus pre-game information (side and the champions each team drafted). Full-game statistics such as total kills, towers, barons and game length are excluded because they're only known after minute 15.
-- **Train/test split:** by game. The two team rows of a game mirror each other, so both are always on the same side of the split (80% of games for training, 20% for testing).
+- **Problem type:** Binary classification. The target variable is `result` (`True` for a win, `False` for a loss), which directly extends the project's central question into a predictive test.
+- **Evaluation metric:** **Accuracy**. Because every match has exactly one winner and one loser, the two classes are perfectly balanced (50% wins, 50% losses), and predicting a false win is no more costly than predicting a false loss. Metrics like precision or F1 are more useful when one class is rare or one type of error carries a heavier penalty.
+- **Information available at prediction time:** Only pre-game information (`side` and the five champions each team drafted) and the state of the match at 15:00 (`golddiffat15`, `xpdiffat15`, `csdiffat15`, `killsat15`, `deathsat15`). Full-game statistics—such as total kills, towers destroyed, late-game objectives, and match length—are excluded to prevent data leakage, since they are only known after minute 15.
+- **Train/test split (by game):** After dropping the 174 partial games missing 15-minute stats, 9,769 games (19,538 team rows) remain. Because the two rows of a game mirror each other, splitting randomly by row would let the model see one team in training and its opponent in testing. Instead, I split by unique `gameid`, sending **80% of games (15,632 rows)** to training and **20% (3,906 rows)** to testing, with zero games shared between the two sets.
 
 ## Baseline Model
 
-The baseline is a logistic regression in a single `sklearn` `Pipeline` with two features:
+The baseline is a logistic regression model inside a single `sklearn` `Pipeline` using two features:
 
-- `golddiffat15` (quantitative), used as-is.
-- `side` (nominal), one-hot encoded into a single `side_Red` column.
+- `golddiffat15` (**1 quantitative** feature), passed through unchanged.
+- `side` (**1 nominal** feature), one-hot encoded with `drop='first'` into a single `side_Red` indicator.
 
-So the model has one quantitative, zero ordinal, and one nominal feature. It reaches **74.4% accuracy on the test set** (74.5% on the training set, so it isn't overfitting). That's far better than a 50% coin flip, but I don't consider it good yet: it's essentially the simple rule "the team ahead at 15 wins", which scores 75.0% on the same test set. The model only knows that more gold means more wins.
+With **1 quantitative, 0 ordinal, and 1 nominal** feature, the baseline reaches **74.4% accuracy on the test set** (74.5% on the training set, confirming it is not overfitting).
+
+While 74.4% is far better than a 50% coin flip, I do not consider it a strong model yet. A simple rule-of-thumb—*"whichever team is ahead in gold at 15:00 wins"*—scores **75.0%** on the exact same test set. The baseline essentially learns "more gold means higher win probability" plus a small penalty for playing on Red side (`coef = -0.139`), which shifts the decision boundary slightly off zero and costs a bit of accuracy on near-even games. It knows nothing about *how* a team built its lead or which characters are in the match.
 
 ## Final Model
 
-The final model adds three kinds of information, all known by 15:00:
+To give the model a fuller picture of the game at 15:00 without leaking future information, I engineered and added three groups of features:
 
-1. **Kill difference at 15** (`killsat15` − `deathsat15`). A lead built on kills means a team is winning fights, and the opponent's players spent time dead instead of farming, which gold alone doesn't fully show.
-2. **Experience and creep-score differences at 15** (`xpdiffat15`, `csdiffat15`). Experience means levels, and levels decide fights in a way gold doesn't fully capture.
-3. **Draft composition:** each team's five champions and the opponent's five, turned into counts with `CountVectorizer`. Some champions are strong early and fall off, while others scale into the late game, so the same gold lead is worth more or less depending on the drafts. Picks are known before the game starts, so there's no leakage.
+1. **Kill difference at 15 (`killdiffat15 = killsat15 − deathsat15`):** A gold lead can come from quietly farming minions or from winning fights. Leading in kills means a team is winning direct combat and forcing enemy players off the map while they wait to respawn—an advantage gold alone doesn't fully capture.
+2. **Experience and creep-score differences (`xpdiffat15`, `csdiffat15`):** Experience determines character levels (stronger abilities and base stats), and creep score tracks minion kills. Both help distinguish a durable resource lead from a temporary gold spike.
+3. **Champion drafts (`picks` and `opp_picks`):** Before a match begins, each team drafts five characters. Some champions are designed to dominate the early game and fall off later, while others start weak and grow much stronger late in the match—meaning a +2,000 gold lead is worth much more to some team compositions than others. Using `CountVectorizer` with a custom `;` tokenizer (to preserve spaces and apostrophes in names like *"Miss Fortune"* and *"K'Sante"*), I encoded **the team's own five picks** and **the opponent's five picks** as separate sets of binary indicator columns so the model knows which side drafted each champion.
 
-The numeric features are standardized with `StandardScaler`, which matters here because the model is *regularized*: the penalty treats every coefficient the same way, so features measured in thousands of gold and in single kills need comparable scales.
+All preprocessing lives inside a single `ColumnTransformer`: the four numeric features are standardized with `StandardScaler`, `side` is one-hot encoded, and `picks` and `opp_picks` are vectorized separately. Standardizing the numeric features is essential for **regularized** logistic regression: because the regularization penalty shrinks all coefficients equally, features measured in thousands of gold and features measured in single kills need to be on the same scale.
 
-I tuned two models with `GridSearchCV`, using 5-fold `GroupKFold` grouped by game so that validation folds also keep both rows of a game together:
+### Model Selection and Tuning
 
-- **Logistic regression**, tuning the regularization strength `C` over {0.01, 0.03, 0.1, 0.3, 1, 3}. With hundreds of champion columns, a weakly regularized model overfits to champions that appear in only a few games.
-- **Random forest** with 100 trees, tuning `max_depth` over {6, 12, None}.
+I compared two model families using `GridSearchCV` with **5-fold `GroupKFold`** grouped by `gameid` (so both rows of a game always stay in the same fold):
 
-Logistic regression with **`C = 0.1`** had the best cross-validated accuracy (76.1%, vs. 75.6% for the best random forest), so it is the final model. On the same test set as the baseline it reaches **75.8% accuracy, up from 74.4%**, an improvement of about 1.4 percentage points, and its training accuracy (76.9%) shows it isn't overfitting.
+- **Logistic Regression:** Tuned the inverse regularization strength `C` over `{0.01, 0.03, 0.1, 0.3, 1, 3}`. With hundreds of champion columns, weak regularization (large `C`) risks overfitting to rarely played champions. Best cross-validated accuracy: **76.1%** at **`C = 0.1`**.
+- **Random Forest (100 trees):** Tuned `max_depth` over `{6, 12, None}` to test whether non-linear interactions (such as gold leads behaving differently for specific drafts) improved predictions. Best cross-validated accuracy: **75.6%** at `max_depth = 12`.
+
+Because **Logistic Regression (`C = 0.1`)** achieved the higher cross-validated accuracy—likely because the core relationship between resource leads and log-odds of winning is close to linear—I selected it as the final model.
+
+### Test Set Performance
+
+Evaluated once on the held-out test set, the final model reaches **75.8% accuracy** (up from **74.4%** for the baseline, an improvement of **+1.4 percentage points**). Its training accuracy (**76.9%**) stays close to its test accuracy, confirming that regularization prevents overfitting to the champion features.
 
 <iframe
   src="assets/final-confusion-matrix.html"
@@ -251,7 +259,9 @@ Logistic regression with **`C = 0.1`** had the best cross-validated accuracy (76
   frameborder="0"
 ></iframe>
 
-The improvement is modest, and that's a finding in itself: even knowing the state of the game at 15 minutes and both teams' drafts, about 1 in 4 games is still unpredictable. A 15-minute gold lead matters a lot, but the game isn't decided by minute 15.
+The confusion matrix is nearly perfectly symmetric—**1,479 true losses** and **1,480 true wins** predicted correctly, versus **474 false wins** and **473 false losses**—reflecting the balanced 50/50 nature of the dataset and showing no bias toward predicting wins or losses.
+
+The modest 1.4-point gain over the baseline is a meaningful finding in itself: even when a model knows the full 15-minute resource state and all ten drafted champions, **roughly 1 in 4 pro matches remains unpredictable**. An early lead is a huge advantage, but the game is not decided by minute 15.
 
 ## Fairness Analysis
 
