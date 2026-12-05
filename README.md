@@ -265,17 +265,17 @@ The modest 1.4-point gain over the baseline is a meaningful finding in itself: e
 
 ## Fairness Analysis
 
-Does the final model predict outcomes equally well across different tiers of competition—specifically, in the **six major leagues** (LCK, LPL, LEC, LCS, LCP, CBLOL—the top-tier professional leagues worldwide) versus **all other leagues** (regional and lower-tier circuits)?
+Does the final model predict outcomes equally well across different tiers of competition—specifically, in the six major leagues (LCK, LPL, LEC, LCS, LCP, CBLOL—the top-tier professional leagues worldwide) versus all other leagues (regional and lower-tier circuits)?
 
-There is a plausible reason to expect a difference: top-tier leagues feature more evenly matched, experienced rosters, while regional leagues often have wider skill gaps between teams. Because the direction of any gap isn't obvious beforehand, I ran a **two-sided permutation test**:
+There is a plausible reason to expect a difference: top-tier leagues feature more evenly matched, experienced rosters, while regional leagues often have wider skill gaps between teams. Because the direction of any gap isn't obvious beforehand, I ran a two-sided permutation test:
 
-- **Group X:** Test-set games from the six major leagues (**441 games**, or 882 team rows).
-- **Group Y:** Test-set games from all other leagues (**1,512 games**, or 3,024 team rows).
-- **Evaluation metric:** **Accuracy** (the same metric used to select the model; both groups are perfectly balanced at 50% wins and 50% losses).
+- **Group X:** Test-set games from the six major leagues (441 games, or 882 team rows).
+- **Group Y:** Test-set games from all other leagues (1,512 games, or 3,024 team rows).
+- **Evaluation metric:** Accuracy (the same metric used to select the model; both groups are perfectly balanced at 50% wins and 50% losses).
 - **Null hypothesis:** The model is fair. Its accuracy on major-league games and other-league games is roughly the same, and any observed difference is due to random chance.
 - **Alternative hypothesis:** The model is unfair. Its accuracy differs between major-league games and other-league games.
 - **Test statistic:** Absolute difference in accuracy between the two groups, $|\text{Accuracy}(\text{Major}) - \text{Accuracy}(\text{Other})|$.
-- **Significance level:** 0.05, using **5,000 permutations**. Because both teams in a match belong to the same league, the permutation test shuffles the `Major`/`Other` labels **across games** rather than individual rows.
+- **Significance level:** 0.05, using 5,000 permutations. Because both teams in a match belong to the same league, the permutation test shuffles the `Major`/`Other` labels **across games** rather than individual rows.
 
 ### Results
 
