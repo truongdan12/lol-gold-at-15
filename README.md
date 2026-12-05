@@ -213,10 +213,10 @@ Controlling for lead size shrinks the overall gap, and the Blue-side advantage d
 
 **Can we predict the winner of a pro match using only what we know at minute 15?**
 
-- Problem type: Binary classification. The target variable is `result` (`True` for a win, `False` for a loss), which directly extends the project's central question into a predictive test.
-- Evaluation metric: Accuracy. Because every match has exactly one winner and one loser, the two classes are perfectly balanced (50% wins, 50% losses), and predicting a false win is no more costly than predicting a false loss. Metrics like precision or F1 are more useful when one class is rare or one type of error carries a heavier penalty.
-- Information available at prediction time: Only pre-game information (`side` and the five champions each team drafted) and the state of the match at 15:00 (`golddiffat15`, `xpdiffat15`, `csdiffat15`, `killsat15`, `deathsat15`). Full-game statistics—such as total kills, towers destroyed, late-game objectives, and match length—are excluded to prevent data leakage, since they are only known after minute 15.
-- Train/test split (by game): After dropping the 174 partial games missing 15-minute stats, 9,769 games (19,538 team rows) remain. Because the two rows of a game mirror each other, splitting randomly by row would let the model see one team in training and its opponent in testing. Instead, I split by unique `gameid`, sending 80% of games (15,632 rows) to training and **20% (3,906 rows)** to testing, with zero games shared between the two sets.
+- **Problem type**: Binary classification. The target variable is `result` (`True` for a win, `False` for a loss), which directly extends the project's central question into a predictive test.
+- **Evaluation metric**: Accuracy. Because every match has exactly one winner and one loser, the two classes are perfectly balanced (50% wins, 50% losses), and predicting a false win is no more costly than predicting a false loss. Metrics like precision or F1 are more useful when one class is rare or one type of error carries a heavier penalty.
+- **Information available at prediction time**: Only pre-game information (`side` and the five champions each team drafted) and the state of the match at 15:00 (`golddiffat15`, `xpdiffat15`, `csdiffat15`, `killsat15`, `deathsat15`). Full-game statistics—such as total kills, towers destroyed, late-game objectives, and match length—are excluded to prevent data leakage, since they are only known after minute 15.
+- **Train/test split (by game)**: After dropping the 174 partial games missing 15-minute stats, 9,769 games (19,538 team rows) remain. Because the two rows of a game mirror each other, splitting randomly by row would let the model see one team in training and its opponent in testing. Instead, I split by unique `gameid`, sending 80% of games (15,632 rows) to training and 20% (3,906 rows) to testing, with zero games shared between the two sets.
 
 ## Baseline Model
 
@@ -243,8 +243,8 @@ All preprocessing lives inside a single `ColumnTransformer`: the four numeric fe
 
 I compared two model families using `GridSearchCV` with 5-fold `GroupKFold grouped by `gameid` (so both rows of a game always stay in the same fold):
 
-- Logistic Regression: Tuned the inverse regularization strength `C` over `{0.01, 0.03, 0.1, 0.3, 1, 3}`. With hundreds of champion columns, weak regularization (large `C`) risks overfitting to rarely played champions. Best cross-validated accuracy: 76.1% at **`C = 0.1`**.
-- Random Forest (100 trees): Tuned `max_depth` over `{6, 12, None}` to test whether non-linear interactions (such as gold leads behaving differently for specific drafts) improved predictions. Best cross-validated accuracy: 75.6% at `max_depth = 12`.
+- **Logistic Regression**: Tuned the inverse regularization strength `C` over `{0.01, 0.03, 0.1, 0.3, 1, 3}`. With hundreds of champion columns, weak regularization (large `C`) risks overfitting to rarely played champions. Best cross-validated accuracy: 76.1% at **`C = 0.1`**.
+- **Random Forest (100 trees)**: Tuned `max_depth` over `{6, 12, None}` to test whether non-linear interactions (such as gold leads behaving differently for specific drafts) improved predictions. Best cross-validated accuracy: 75.6% at `max_depth = 12`.
 
 Because Logistic Regression (`C = 0.1`) achieved the higher cross-validated accuracy—likely because the core relationship between resource leads and log-odds of winning is close to linear—I selected it as the final model.
 
