@@ -108,7 +108,7 @@ Win rate climbs steadily with the size of the lead: about 50% when even at 15:00
   height="450"
   frameborder="0"
 ></iframe>
-In every range except `"even"`, the Blue-side line sits **2–5 percentage points above** the Red-side line. This suggests Blue-side teams may convert early leads slightly more reliably—a pattern I test formally in the Hypothesis Testing section.
+In every range except `"even"`, the Blue-side line sits 2–5 percentage points above the Red-side line. This suggests Blue-side teams may convert early leads slightly more reliably—a pattern I test formally in the Hypothesis Testing section.
 
 ### Interesting Aggregates
 
@@ -201,7 +201,13 @@ Leading Blue-side teams won **76.7%** of the time, compared to **72.0%** for lea
 
 The data are consistent with Blue-side teams converting early leads into wins more reliably than Red-side teams. However, because this is an observational comparison (teams aren't randomly assigned to sides in a controlled experiment—in many pro leagues, higher-seeded teams get to *choose* their side), this test cannot prove that map side itself causes the higher win rate.
 
-### Follow-Up: Checking for a Confounder (Simpson's Paradox)
+<p align="center">
+  <img src="assets/1jgz3oz5yibd1.jpeg" alt="Faker " width="700">
+  <br>
+  <em>Faker, one of the best player in LOL (GOAT) .</em>
+</p>
+
+### Follow Up: Checking for a Confounder (Simpson's Paradox)
 
 One alternative explanation is lead size: what if leading Blue-side teams win more often simply because they build larger leads by minute 15? Checking the averages confirms that this is partially true—leading Blue teams are up by +2,569 gold on average, compared to +2,257 gold for leading Red teams.
 
