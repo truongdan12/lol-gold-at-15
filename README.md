@@ -173,14 +173,18 @@ The observed TVD is 0.020 with a p-value of 0.57 (0.5680), so I fail to reject t
 
 ## Hypothesis Testing
 
-Leading teams seem to convert their lead slightly better on blue side, so I tested whether the gap is bigger than chance would produce. Only teams that were ahead at 15:00 are included, which is one team per game.
+In the EDA above, Blue-side teams appeared to convert 15-minute gold leads into wins slightly more often than Red-side teams. To test whether this gap is larger than random chance would produce, I ran a permutation test.
 
-- **Null hypothesis:** Among teams leading in gold at 15 minutes, blue-side and red-side teams win at the same rate. Any observed difference is due to random chance.
-- **Alternative hypothesis:** Among teams leading in gold at 15 minutes, blue-side teams win at a higher rate than red-side teams.
-- **Test statistic:** win rate of leading blue-side teams minus win rate of leading red-side teams. The alternative has a direction, so a signed difference is the right choice.
-- **Significance level:** 0.05.
+Because each game has two mirrored team rows, I restricted the test to **teams that were ahead in gold at 15:00** (`golddiffat15 > 0`). Each match contributes at most one leading team, ensuring every row represents an independent game (5,160 Blue-side leads and 4,608 Red-side leads).
 
-Leading blue-side teams won 76.7% of the time and leading red-side teams won 72.0%, an observed difference of 0.046. Across 5,000 permutations that shuffled the side labels, no simulated difference was that large, so **p < 0.0002** and I **reject the null hypothesis**. The data are consistent with blue-side teams converting early leads more often. This is an observational comparison, so it can't show that the side itself causes the difference.
+- **Null hypothesis:** Among teams leading in gold at 15 minutes, Blue-side and Red-side teams win at the same rate. Any observed difference is due to random chance.
+- **Alternative hypothesis:** Among teams leading in gold at 15 minutes, Blue-side teams win at a higher rate than Red-side teams.
+- **Test statistic:** Win rate of leading Blue-side teams minus win rate of leading Red-side teams. Because the alternative is one-sided, a signed difference is the right choice (large positive values favor the alternative).
+- **Significance level:** 0.05, using 5,000 permutations that randomly shuffle the `Blue`/`Red` side labels among leading teams.
+
+### Results
+
+Leading Blue-side teams won **76.7%** of the time, compared to **72.0%** for leading Red-side teams—an observed difference of **0.0464** (4.64 percentage points, computed from unrounded values). Across all 5,000 simulated shuffles, not a single permutation produced a difference that large, giving p < 0.0002 (`p = 0.0` empirically). Because `p < 0.05`, I **reject the null hypothesis**.
 
 <iframe
   src="assets/blue-red-permutation.html"
