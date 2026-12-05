@@ -274,12 +274,12 @@ There is a plausible reason to expect a difference: top-tier leagues feature mor
 - **Evaluation metric:** Accuracy (the same metric used to select the model; both groups are perfectly balanced at 50% wins and 50% losses).
 - **Null hypothesis:** The model is fair. Its accuracy on major-league games and other-league games is roughly the same, and any observed difference is due to random chance.
 - **Alternative hypothesis:** The model is unfair. Its accuracy differs between major-league games and other-league games.
-- **Test statistic:** Absolute difference in accuracy between the two groups, $|\text{Accuracy}(\text{Major}) - \text{Accuracy}(\text{Other})|$.
+- **Test statistic:** Absolute difference in accuracy between the two groups.
 - **Significance level:** 0.05, using 5,000 permutations. Because both teams in a match belong to the same league, the permutation test shuffles the `Major`/`Other` labels **across games** rather than individual rows.
 
 ### Results
 
-On the test set, the final model achieved **73.5% accuracy** on major-league games and **76.4% accuracy** on other-league games—an observed gap of **0.0295** (about 3.0 percentage points, computed from unrounded values). Across 5,000 permutations, **20.7%** of random shuffles produced a gap at least that large (**p-value = 0.21**).
+On the test set, the final model achieved 73.5% accuracy on major-league games and 76.4% accuracy on other-league games—an observed gap of 0.0295 (about 3.0 percentage points, computed from unrounded values). Across 5,000 permutations, 20.7% of random shuffles produced a gap at least that large (p-value = 0.21).
 
 <iframe
   src="assets/fairness-permutation.html"
