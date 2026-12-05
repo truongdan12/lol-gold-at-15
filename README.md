@@ -126,6 +126,12 @@ To check whether early leads matter more in certain regions, I compared win rate
 
 At the extremes, a 15-minute lead is worth almost the same everywhere: every major league climbs from an 8–11% win rate when down 3k+ to 89–92% when up 3k+. Interestingly, mid-sized leads (`up 1.5k–3k`) show more regional variation—LPL teams convert them 81.4% of the time compared to 68.7% in the LEC—suggesting regional playstyles may affect how cleanly teams close out moderate leads, even though massive leads are decisive worldwide.
 
+<p align="center">
+  <img src="assets/images (1).jpg" alt="BLG winning world series 2026" width="700">
+  <br>
+  <em>BLG, a representee of LPL, winning World Series 2026 .</em>
+</p>
+
 ## Assessment of Missingness
 
 ### NMAR Analysis
