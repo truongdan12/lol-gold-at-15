@@ -11,11 +11,11 @@
 
 ## Introduction
 ### General Introduction
-*League of Legends (LOL)* is a free-to-play multiplayer online battle arena (MOBA) video game developed and published by Riot Games. Two teams—Blue and Red—start on opposite corners of a mirrored map and compete to destroy the other team's base. Before a match begins, each team selects five playable characters (champions) in a pre-game draft. Once the match starts, players earn gold and experience (XP) by defeating minions, taking map objectives and eliminating enemy players, then spend that gold on items to grow stronger. Released back in October 2009, after 27 years, it has become one of the most influential and widely played esports in the gaming industry with over 100 million players and 44 official pro and semi-pro leagues worldwide.
+*League of Legends (LOL)* is a free-to-play multiplayer online battle arena (MOBA) video game developed and published by Riot Games. Two teams—Blue and Red—start on opposite corners of a mirrored map and compete to destroy the other team's base. Before a match begins, each team selects five playable characters (champions) in a pre-game draft. Once the match starts, players earn gold and experience (XP) by defeating minions, taking map objectives and eliminating enemy players, then spend that gold on items to grow stronger. Released back in October 2009, after 17 years, it has become one of the most influential and widely played esports in the gaming industry with over 100 million players and 44 official pro and semi-pro leagues worldwide.
 
 Since pro matches average about 31 minutes, minute 15 is roughly the halfway point. It also marks the transition out of the early "laning phase" (smaller, isolated matchups) into coordinated 5-on-5 teamfights and major map objectives. By 15:00, early gaps in gold, experience, kills, and minion farm have already begun to separate the two sides.
 
-The core question driving this analysis is: **how much does a gold lead at 15 minutes actually matter?** Using exploratory data analysis, missingness checks, and permutation hypothesis tests, I measure how reliably an early gold advantage turns into a win—and whether map side or league changes that conversion rate. From there, I build a classification model to predict match winners using only 15-minute game stats and pre-game champion drafts. Knowing how much of a game is already settled at 15:00 helps teams weigh early-game drafting strategies and gives analysts and fan a sharper way to read live matches.
+The core question driving this analysis is: **how much does a gold lead at 15 minutes actually matter?** Using exploratory data analysis, missingness checks, and permutation hypothesis tests, I measure how reliably an early gold advantage turns into a win—and whether map side or league changes that conversion rate. From there, I build a classification model to predict match winners using only 15-minute game stats and pre-game champion drafts. Knowing how much of a game is already settled at 15:00 helps teams weigh early-game drafting strategies and gives analysts and fans a sharper way to read live matches.
 <p align="center">
   <img src="assets/526854556540ac4e3a7b074ddfa030916b31a735-3840x2180.webp" alt="T1_winning world series 2025" width="700">
   <br>
@@ -71,7 +71,7 @@ Rows missing `golddiffat15` (mostly `partial` games from leagues that don't publ
 
 ### Univariate Analysis
 
-In League of Legends. teams earn gold by defeating enemies and map objectives, then spend it on stronger equipment. A team's gold difference at 15:00 measures how far ahead or behind they are in resources at the end of the early game.
+In League of Legends, teams earn gold by defeating enemies and map objectives, then spend it on stronger equipment. A team's gold difference at 15:00 measures how far ahead or behind they are in resources at the end of the early game.
 
 <iframe
   src="assets/gold-diff-hist.html"
@@ -80,7 +80,7 @@ In League of Legends. teams earn gold by defeating enemies and map objectives, t
   frameborder="0"
 ></iframe>
 
-The distribution is bell-shaped, roughly normal and perfectly symmetric around as every team's lead is its opponent's shortage. Most pro games stay relatively close early on—the middle 50% of teams sit between −1,900 and +1,900 gold at minute 15—while extreme tails past ±10,000 gold represent completely one-sided blowouts.
+The distribution is bell-shaped, roughly normal and perfectly symmetric around 0, as every team's lead is its opponent's shortage. Most pro games stay relatively close early on—the middle 50% of teams sit between −1,900 and +1,900 gold at minute 15—while extreme tails past ±10,000 gold represent completely one-sided blowouts.
 
 <iframe
   src="assets/game-length-hist.html"
@@ -253,7 +253,7 @@ All preprocessing lives inside a single `ColumnTransformer`: the four numeric fe
 
 ### Model Selection and Tuning
 
-I compared two model families using `GridSearchCV` with 5-fold `GroupKFold grouped by `gameid` (so both rows of a game always stay in the same fold):
+I compared two model families using `GridSearchCV` with 5-fold `GroupKFold` grouped by `gameid` (so both rows of a game always stay in the same fold):
 
 - **Logistic Regression**: Tuned the inverse regularization strength `C` over `{0.01, 0.03, 0.1, 0.3, 1, 3}`. With hundreds of champion columns, weak regularization (large `C`) risks overfitting to rarely played champions. Best cross-validated accuracy: 76.1% at **`C = 0.1`**.
 - **Random Forest (100 trees)**: Tuned `max_depth` over `{6, 12, None}` to test whether non-linear interactions (such as gold leads behaving differently for specific drafts) improved predictions. Best cross-validated accuracy: 75.6% at `max_depth = 12`.
